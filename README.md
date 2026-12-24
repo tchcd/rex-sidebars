@@ -19,6 +19,7 @@ You need macOS or Linux, Rex 1.0.1 or later, and git. To see pull or merge reque
 
    ```sh
    brew tap tchcd/rex-sidebars https://github.com/tchcd/rex-sidebars
+   brew trust tchcd/rex-sidebars
    brew install --cask rexplore rexrepo
    ```
 
