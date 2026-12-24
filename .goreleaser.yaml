@@ -1,0 +1,69 @@
+version: 2
+project_name: rex-sidebars
+
+builds:
+  - id: rexplore
+    main: ./cmd/rexplore
+    binary: rexplore
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X github.com/tchcd/rex-sidebars/internal/sidebar.buildVersion={{ .Version }}"]
+  - id: rexrepo
+    main: ./cmd/rexrepo
+    binary: rexrepo
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X github.com/tchcd/rex-sidebars/internal/sidebar.buildVersion={{ .Version }}"]
+
+archives:
+  - id: rexplore
+    ids: [rexplore]
+    name_template: "rexplore_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md]
+  - id: rexrepo
+    ids: [rexrepo]
+    name_template: "rexrepo_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+homebrew_casks:
+  - name: rexplore
+    ids: [rexplore]
+    binaries: [rexplore]
+    homepage: https://github.com/tchcd/rex-sidebars
+    description: File tree sidebar for the Rex terminal
+    caveats: "Run `rexplore setup` to add it to Rex."
+    # The programs are not signed by Apple, so macOS would refuse to run them.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/rexplore"]
+          end
+    repository:
+      owner: tchcd
+      name: rex-sidebars
+      branch: main
+  - name: rexrepo
+    ids: [rexrepo]
+    binaries: [rexrepo]
+    homepage: https://github.com/tchcd/rex-sidebars
+    description: Git and change request sidebar for the Rex terminal
+    caveats: "Run `rexrepo setup` to add it to Rex."
+    # The programs are not signed by Apple, so macOS would refuse to run them.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/rexrepo"]
+          end
+    repository:
+      owner: tchcd
+      name: rex-sidebars
+      branch: main
