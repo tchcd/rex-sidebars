@@ -18,16 +18,18 @@ const commandTimeout = 15 * time.Second
 type tool struct {
 	forge Forge
 	name  string
-	root  string
+	dir   string
 	host  string
 }
 
+// Glab reads settings from the repository it is started in. They can name
+// another server, which would then get the user's login, so glab starts outside
+// and is told the project.
 func newTool(f Forge, root, host string) tool {
-	name := "gh"
 	if f == GitLab {
-		name = "glab"
+		return tool{forge: f, name: "glab", dir: "/", host: host}
 	}
-	return tool{forge: f, name: name, root: root, host: host}
+	return tool{forge: f, name: "gh", dir: root, host: host}
 }
 
 func (t tool) installed() bool {
@@ -94,7 +96,7 @@ func (t tool) run(ctx context.Context, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, commandTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, t.name, args...)
-	cmd.Dir = t.root
+	cmd.Dir = t.dir
 	cmd.WaitDelay = time.Second // something it started may keep the pipes open
 	cmd.Env = append(os.Environ(), "NO_COLOR=1",
 		"GH_PROMPT_DISABLED=1", "GH_NO_UPDATE_NOTIFIER=1", "GH_TELEMETRY=0",

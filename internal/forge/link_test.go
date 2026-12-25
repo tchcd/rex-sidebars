@@ -60,3 +60,20 @@ func TestLinkOf(t *testing.T) {
 		}
 	}
 }
+
+func TestAnyTextIsSafeToSearchForLinks(t *testing.T) {
+	for _, text := range []string{
+		"https://example.com/5?a/pull/1", "https://example.com/5#a/merge_requests/1", "https://example.com?/pull/1",
+		"https://5/pull/1", "https:///pull/1", "https://%/a/pull/1", "https://example.com/pull/99999999999999999999",
+	} {
+		if links := LastLinks(text, 5); len(links) > 0 {
+			t.Errorf("%s: %+v", text, links)
+		}
+	}
+}
+
+func FuzzLastLinks(f *testing.F) {
+	f.Add("https://example.com/team/api/pull/1")
+	f.Add("https://example.com/5?a/-/merge_requests/1\r\n2")
+	f.Fuzz(func(_ *testing.T, text string) { LastLinks(text, 5) })
+}

@@ -2,7 +2,7 @@
 
 A file tree and a git sidebar for [Rex](https://www.superlogical.com/rex), the terminal by Superlogical. Claude Code, Codex or another agent writes code in the middle, and you see what it is doing without leaving the terminal.
 
-![Files on the left, your terminal in the middle, the branch and its changes on the right](assets/screenshot.png)
+![Files on the left, your terminal in the middle, the branch and its changes on the right](assets/demo.gif)
 
 - **rexplore**, on the left: a file explorer that marks what changed in git, with file search, a viewer and diffs.
 - **rexrepo**, on the right: a git panel with the branch, its GitHub pull request or GitLab merge request with checks, the changed files and the commits.
@@ -13,44 +13,48 @@ This is an unofficial project, not made by the authors of Rex.
 
 ## Install
 
-You need macOS or Linux, Rex 1.0.1 or later, and git. To see pull or merge requests, also install and log in to [gh](https://cli.github.com) (GitHub) or [glab](https://gitlab.com/gitlab-org/cli) (GitLab).
+You need macOS or Linux, Rex 1.0.1 or later, and git. With Homebrew:
 
-1. Install the programs with Homebrew:
+```sh
+brew tap tchcd/rex-sidebars https://github.com/tchcd/rex-sidebars
+brew trust tchcd/rex-sidebars
+brew install --cask rexplore rexrepo
+rexplore setup
+rexrepo setup
+```
 
-   ```sh
-   brew tap tchcd/rex-sidebars https://github.com/tchcd/rex-sidebars
-   brew trust tchcd/rex-sidebars
-   brew install --cask rexplore rexrepo
-   ```
+Press **Cmd+B** in Rex, and both sidebars open.
 
-   or with Go:
+`setup` adds one line to the end of Rex's `init.lua` and changes nothing else there. It prints the line and where the file is, so you can choose other keys. After an update, run it again.
 
-   ```sh
-   go install github.com/tchcd/rex-sidebars/cmd/rexplore@latest
-   go install github.com/tchcd/rex-sidebars/cmd/rexrepo@latest
-   ```
+<details>
+<summary>Install with Go</summary>
 
-2. Add them to Rex:
+```sh
+go install github.com/tchcd/rex-sidebars/cmd/rexplore@latest
+go install github.com/tchcd/rex-sidebars/cmd/rexrepo@latest
+"$(go env GOPATH)/bin/rexplore" setup
+"$(go env GOPATH)/bin/rexrepo" setup
+```
 
-   ```sh
-   rexplore setup
-   rexrepo setup
-   ```
+</details>
 
-3. Put these lines in Rex's `init.lua` (`setup` tells you where it is) and choose the keys you like:
+### See pull and merge requests
 
-   ```lua
-   require("rexplore").setup{ key = "cmd+e", both = "cmd+b" }
-   require("rexrepo").setup{ key = "shift+cmd+e" }
-   ```
+rexrepo gets them from the official GitHub and GitLab programs, so log in to the one you use. Without a login, everything else still works.
 
-4. Run `rex config reload`.
+| GitHub | GitLab |
+| --- | --- |
+| `brew install gh` | `brew install glab` |
+| `gh auth login` | `glab auth login` |
+
+Answer the questions and choose to log in with the browser. For a company's own GitLab, run `glab auth login` inside a repository from it: glab offers the right address. If the browser way does not work there, choose the token and paste an access token from your GitLab settings.
 
 Something does not work? Run `rexplore doctor` or `rexrepo doctor`.
 
 ## Use
 
-With the settings above, **Cmd+B** shows and hides both sidebars, **Cmd+E** only the files and **Shift+Cmd+E** only the repository.
+**Cmd+B** shows and hides both sidebars, **Cmd+E** only the files and **Shift+Cmd+E** only the repository.
 
 Click a sidebar to use the keys below. Plain text does nothing there, so you cannot break anything by typing in the wrong place.
 

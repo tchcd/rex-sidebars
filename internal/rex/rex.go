@@ -61,11 +61,30 @@ func (c Client) run(ctx context.Context, args ...string) ([]byte, error) {
 			return nil, fmt.Errorf("rex %s: %w", args[0], ctx.Err())
 		}
 		if message := strings.TrimSpace(stderr.String()); message != "" {
-			return nil, fmt.Errorf("rex %s: %s", args[0], message)
+			return stdout.Bytes(), fmt.Errorf("rex %s: %s", args[0], message)
 		}
 		return nil, fmt.Errorf("rex %s: %w", args[0], err)
 	}
 	return stdout.Bytes(), nil
+}
+
+// CheckConfig says what is wrong with a configuration file, without using it.
+func (c Client) CheckConfig(ctx context.Context, path string) error {
+	out, err := c.run(ctx, "config", "check", path)
+	if err == nil {
+		return nil
+	}
+	for line := range strings.Lines(string(out)) {
+		if problem, ok := strings.CutPrefix(line, "error "); ok {
+			return errors.New(strings.TrimSpace(problem))
+		}
+	}
+	return err
+}
+
+func (c Client) ReloadConfig(ctx context.Context) error {
+	_, err := c.run(ctx, "config", "reload")
+	return err
 }
 
 func (c Client) Version(ctx context.Context) (string, error) {

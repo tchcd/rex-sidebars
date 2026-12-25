@@ -53,21 +53,21 @@ type gitlabDetails struct {
 	} `json:"head_pipeline"`
 }
 
-func readGitLabNumber(ctx context.Context, t tool, number int) (*ChangeRequest, error) {
+func readGitLabNumber(ctx context.Context, t tool, project string, number int) (*ChangeRequest, error) {
 	var r struct {
 		gitlabRequest
 		gitlabDetails
 	}
-	if err := t.read(ctx, &r, "mr", "view", strconv.Itoa(number), "--output=json"); err != nil {
+	if err := t.read(ctx, &r, "mr", "view", strconv.Itoa(number), "--repo="+project, "--output=json"); err != nil {
 		return nil, err
 	}
 	request := r.candidate().ChangeRequest
 	return addGitLabChecks(ctx, t, &request, r.gitlabDetails)
 }
 
-func readGitLab(ctx context.Context, t tool, branch string) (*ChangeRequest, error) {
+func readGitLab(ctx context.Context, t tool, project, branch string) (*ChangeRequest, error) {
 	var list []gitlabRequest
-	err := t.read(ctx, &list, "mr", "list", "--source-branch="+branch, "--all", "--per-page=100", "--output=json")
+	err := t.read(ctx, &list, "mr", "list", "--repo="+project, "--source-branch="+branch, "--all", "--per-page=100", "--output=json")
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,7 @@ func readGitLab(ctx context.Context, t tool, branch string) (*ChangeRequest, err
 	}
 
 	var details gitlabDetails
-	err = t.read(ctx, &details, "mr", "view", strconv.Itoa(request.Number), "--output=json")
+	err = t.read(ctx, &details, "mr", "view", strconv.Itoa(request.Number), "--repo="+project, "--output=json")
 	if ReasonOf(err) == NoAnswer {
 		return nil, err
 	}

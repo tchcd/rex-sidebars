@@ -16,6 +16,12 @@ func hostOf(address string) string {
 	return host
 }
 
+func projectURL(address string) string {
+	_, path := splitAddress(address)
+	path = strings.TrimSuffix(strings.Trim(path, "/"), ".git")
+	return (&url.URL{Scheme: "https", Host: hostOf(address), Path: "/" + path}).String()
+}
+
 func ownerOf(address string) string {
 	_, path := splitAddress(address)
 	owner, _, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")

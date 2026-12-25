@@ -9,7 +9,7 @@ import (
 
 func main() {
 	os.Exit(sidebar.Main(sidebar.Program{
-		Name: sidebar.FilesSidebar, Other: sidebar.RepoSidebar, Title: "Files Sidebar", Key: "cmd+e",
+		Name: sidebar.FilesSidebar, Other: sidebar.RepoSidebar, Title: "Files Sidebar", Key: "cmd+[KeyE]",
 		New: filesidebar.New,
 	}))
 }

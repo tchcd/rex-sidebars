@@ -158,17 +158,17 @@ func (e Env) TypePath(path string) tea.Cmd {
 			return NoticeMsg{Text: "There is no pane to type into", Error: true}
 		}
 		// A line break in a name would send whatever is in the prompt.
-		if strings.ContainsFunc(path, unicode.IsControl) {
+		if strings.ContainsFunc(path, breaksLine) {
 			return NoticeMsg{Text: "This name has control characters", Error: true}
 		}
 		// The pane may hold a shell, which would run what such a name says.
-		if strings.ContainsAny(path, "`;&|<>\"\\") || strings.Contains(path, "$(") || strings.Contains(path, "${") {
+		if strings.ContainsAny(path, "`;&|<>\"\\!") || strings.Contains(path, "$(") || strings.Contains(path, "${") || strings.Contains(path, "$[") {
 			return NoticeMsg{Text: "This name is not safe to type", Error: true}
 		}
 		if dir, err := e.rex.Directory(context.Background(), e.anchor); err == nil {
 			path = relativeTo(dir, path)
 		}
-		if strings.ContainsFunc(path, unicode.IsSpace) {
+		if strings.ContainsFunc(path, needsQuotes) {
 			path = `"` + path + `"`
 		}
 		if err := e.rex.Type(context.Background(), e.anchor, "@"+path+" "); err != nil {
@@ -176,6 +176,16 @@ func (e Env) TypePath(path string) tea.Cmd {
 		}
 		return NoticeMsg{Text: "Typed the path, not sent"}
 	}
+}
+
+func breaksLine(r rune) bool {
+	return unicode.IsControl(r) || r == '\u2028' || r == '\u2029'
+}
+
+// Shells give a meaning to many signs, brackets among them, so only those that
+// are known to have none in the middle of a word go without quotes.
+func needsQuotes(r rune) bool {
+	return !unicode.IsLetter(r) && !unicode.IsMark(r) && !unicode.IsDigit(r) && !strings.ContainsRune("/._-+,@%:", r)
 }
 
 func (e Env) MentionedRequests() []forge.Link {

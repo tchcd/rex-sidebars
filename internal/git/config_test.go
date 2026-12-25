@@ -103,3 +103,46 @@ func TestAwkwardNamesAndSettings(t *testing.T) {
 		t.Errorf("hidden new files: %+v, %v", status, err)
 	}
 }
+
+// Git LFS is a filter of the user's own, but it runs programs that the
+// repository's configuration names as its extensions.
+func TestLFSExtensionsOfTheRepositoryDoNotRun(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	repo := newRepo(t, filepath.Join(dir, "repo"))
+	write(t, repo, ".gitattributes", "*.bin filter=lfs\n")
+	write(t, repo, "a.bin", "one\n")
+	runGit(t, repo, "add", ".")
+	runGit(t, repo, "commit", "-qm", "files")
+	write(t, repo, "a.bin", "two\n")
+
+	ran := filepath.Join(dir, "ran")
+	global := filepath.Join(dir, "gitconfig")
+	write(t, dir, "gitconfig", "[filter \"lfs\"]\n\tclean = \"touch '"+ran+"'; cat\"\n\trequired = true\n")
+	t.Setenv("GIT_CONFIG_GLOBAL", global)
+	t.Setenv("GIT_CONFIG_SYSTEM", os.DevNull) // the real Git LFS may be there
+	if _, err := ReadStatus(ctx, repo); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(ran); err != nil {
+		t.Fatal("the user's own filter did not run, so this test shows nothing")
+	}
+	if err := os.Remove(ran); err != nil {
+		t.Fatal(err)
+	}
+
+	runGit(t, repo, "config", "lfs.extension.other.clean", "other")
+	status, err := ReadStatus(ctx, repo)
+	if err != nil || len(status.Changes) != 1 {
+		t.Errorf("status %+v, %v", status, err)
+	}
+	if _, err := ReadStatusWithIgnored(ctx, repo); err != nil {
+		t.Error(err)
+	}
+	if diff, err := WorktreeDiff(ctx, repo, Change{Path: "a.bin", Kind: Modified}); err != nil || !strings.Contains(diff, "+two") {
+		t.Errorf("diff %q, %v", diff, err)
+	}
+	if _, err := os.Stat(ran); err == nil {
+		t.Error("the filter ran with the repository's extensions")
+	}
+}

@@ -44,6 +44,9 @@ func parseLink(address string) (Link, bool) {
 	}
 	path := strings.Trim(u.Path, "/")
 	slash := strings.LastIndex(path, "/")
+	if slash < 0 { // what looked like a link was in the query
+		return Link{}, false
+	}
 	number, err := strconv.Atoi(path[slash+1:])
 	if err != nil {
 		return Link{}, false

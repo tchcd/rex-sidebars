@@ -118,6 +118,7 @@ func TestStateIsReplacedWhole(t *testing.T) {
 }
 
 func TestSetupReplacesALink(t *testing.T) {
+	uitest.FakeProgram(t, "rex", "")
 	config := filepath.Join(t.TempDir(), "init.lua")
 	t.Setenv("REX_CONFIG", config)
 	uitest.Write(t, filepath.Dir(config), "init.lua", "-- mine\n")
@@ -127,8 +128,8 @@ func TestSetupReplacesALink(t *testing.T) {
 	if err := program.run([]string{"setup"}, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	if init, _ := os.ReadFile(config); string(init) != "-- mine\n" {
-		t.Errorf("init.lua changed: %s", init)
+	if init, _ := os.ReadFile(config); !strings.HasPrefix(string(init), "-- mine\nrequire(") {
+		t.Errorf("init.lua was replaced: %s", init)
 	}
 	own := filepath.Join(filepath.Dir(config), "rexplore.lua")
 	uitest.Write(t, filepath.Dir(own), "other/rexplore.lua", "-- mine\n")

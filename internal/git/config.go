@@ -16,11 +16,13 @@ type worktree struct {
 
 // Git runs a filter's program on changed files, even just to compare them. A
 // repository that came as an archive can bring such a program along in its own
-// configuration, so only filters from outside it are left on.
+// configuration, so only filters from outside it are left on. Git LFS is one of
+// those, but runs the extensions that the repository names, and writes where the
+// repository says, so with such settings no filter is left on.
 func openWorktree(ctx context.Context, root string) (worktree, error) {
 	w := worktree{root: root}
 	out, code, err := gitCode(ctx, root, nil, "config", "--show-scope", "-z", "--get-regexp",
-		`^(filter\..*\.(clean|smudge|process|required)|status\.showuntrackedfiles)$`)
+		`^(filter\..*\.(clean|smudge|process|required)|lfs\.extension\..*|lfs\.storage|status\.showuntrackedfiles)$`)
 	if code == 1 {
 		return w, nil
 	}
@@ -30,6 +32,7 @@ func openWorktree(ctx context.Context, root string) (worktree, error) {
 
 	outside := map[string]string{}
 	var own []string
+	noFilters := false
 	records := strings.Split(out, "\x00")
 	for i := 0; i+1 < len(records); i += 2 {
 		scope := records[i]
@@ -37,11 +40,19 @@ func openWorktree(ctx context.Context, root string) (worktree, error) {
 		switch {
 		case key == "status.showuntrackedfiles":
 			w.hidesUntracked = value == "no" || value == "false"
+		case strings.HasPrefix(key, "lfs."):
+			noFilters = noFilters || scope == "local" || scope == "worktree"
 		case scope == "local" || scope == "worktree":
 			own = append(own, key)
 		default:
 			outside[key] = value
 		}
+	}
+	if noFilters {
+		for key := range outside {
+			own = append(own, key)
+		}
+		clear(outside)
 	}
 	if len(own) == 0 {
 		return w, nil

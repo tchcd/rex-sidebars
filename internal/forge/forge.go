@@ -141,7 +141,7 @@ func Read(ctx context.Context, root, originURL, branch string) (*ChangeRequest, 
 		return nil, err
 	}
 	if t.forge == GitLab {
-		return readGitLab(ctx, t, branch)
+		return readGitLab(ctx, t, projectURL(originURL), branch)
 	}
 	return readGitHub(ctx, t, ownerOf(originURL), branch)
 }
@@ -152,7 +152,7 @@ func ReadNumber(ctx context.Context, root, originURL string, number int) (*Chang
 		return nil, err
 	}
 	if t.forge == GitLab {
-		return readGitLabNumber(ctx, t, number)
+		return readGitLabNumber(ctx, t, projectURL(originURL), number)
 	}
 	return readGitHubNumber(ctx, t, ownerOf(originURL), number)
 }

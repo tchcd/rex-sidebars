@@ -54,8 +54,9 @@ func gitCode(ctx context.Context, dir string, env []string, args ...string) (str
 	cmd := exec.CommandContext(ctx, "git", full...)
 	cmd.Dir = dir
 	cmd.WaitDelay = time.Second // something it started may keep the pipes open
-	// In a partial clone git would fetch what it lacks, unless told not to.
-	cmd.Env = append(os.Environ(), "GIT_OPTIONAL_LOCKS=0", "GIT_NO_LAZY_FETCH=1", "GIT_TERMINAL_PROMPT=0", "LC_ALL=C")
+	// In a partial clone git would fetch what it lacks, unless told not to. An old
+	// git does not know the first way to say so, but has no protocol to fetch with.
+	cmd.Env = append(os.Environ(), "GIT_OPTIONAL_LOCKS=0", "GIT_NO_LAZY_FETCH=1", "GIT_ALLOW_PROTOCOL=", "GIT_TERMINAL_PROMPT=0", "LC_ALL=C")
 	cmd.Env = append(cmd.Env, env...)
 
 	var stdout, stderr output

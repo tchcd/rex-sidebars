@@ -9,10 +9,10 @@ import (
 
 func main() {
 	os.Exit(sidebar.Main(sidebar.Program{
-		Name: sidebar.RepoSidebar, Other: sidebar.FilesSidebar, Title: "Repo Sidebar", Key: "shift+cmd+e",
+		Name: sidebar.RepoSidebar, Other: sidebar.FilesSidebar, Title: "Repo Sidebar", Key: "shift+cmd+[KeyE]",
 		Tools: []sidebar.Tool{
-			{Name: "gh", For: "GitHub pull requests", Check: []string{"auth", "status"}, Fix: "Run: gh auth login"},
-			{Name: "glab", For: "GitLab merge requests", Check: []string{"auth", "status"}, Fix: "Run: glab auth login"},
+			{Name: "gh", For: "GitHub pull requests", Install: "brew install gh", Check: []string{"auth", "status"}, Login: "gh auth login"},
+			{Name: "glab", For: "GitLab merge requests", Install: "brew install glab", Check: []string{"auth", "status"}, Login: "glab auth login"},
 		},
 		New: reposidebar.New,
 	}))

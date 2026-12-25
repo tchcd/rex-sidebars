@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime/debug"
 	"strings"
 	"time"
@@ -36,11 +37,14 @@ type Program struct {
 	New   func(env Env, dir string) tea.Model
 }
 
+var toolTimeout = 5 * time.Second
+
 type Tool struct {
-	Name  string
-	For   string
-	Check []string
-	Fix   string
+	Name    string
+	For     string
+	Install string
+	Check   []string
+	Login   string
 }
 
 type settings struct {
@@ -155,7 +159,7 @@ func (p Program) usage() string {
 Usage:
   %[1]s [DIR]     show it in this terminal
   %[1]s toggle    open or close it beside the current Rex pane
-  %[1]s setup     add it to Rex's configuration folder
+  %[1]s setup     add it to Rex, or update it there
   %[1]s doctor    check what it needs
   %[1]s version   print the version
 
@@ -447,10 +451,23 @@ func version() string {
 	return "(devel)"
 }
 
-func (t Tool) ready() (installed, usable bool) {
+var noLogin = regexp.MustCompile(`(?i)auth login|no token found|401 unauthorized`)
+
+// missing lists the commands that make the tool ready. An error means that
+// there is no telling, as when the network is down.
+func (t Tool) missing() ([]string, error) {
 	path, err := exec.LookPath(t.Name)
 	if err != nil {
-		return false, false
+		return []string{t.Install, t.Login}, nil
 	}
-	return true, exec.Command(path, t.Check...).Run() == nil
+	ctx, cancel := context.WithTimeout(context.Background(), toolTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, path, t.Check...)
+	cmd.Dir = "/" // glab reads settings from the repository it is started in
+	cmd.WaitDelay = time.Second
+	out, err := cmd.CombinedOutput()
+	if err != nil && ctx.Err() == nil && noLogin.Match(out) {
+		return []string{t.Login}, nil
+	}
+	return nil, err
 }

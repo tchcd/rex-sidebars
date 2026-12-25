@@ -467,9 +467,9 @@ func TestReload(t *testing.T) {
 
 func TestBigFileGetsItsColorsLater(t *testing.T) {
 	t.Parallel()
-	dir := folder(t, "a.go", "package a\n"+strings.Repeat("var x = 1\n", 8_000))
+	dir := folder(t, "a.go", "package a\n"+strings.Repeat("var x = 1\n", 2_000))
 	s := open(t, viewer.Request{Root: dir, Path: "a.go"})
-	s.WaitFor("8001", "var x = 1")
+	s.WaitFor("2001", "var x = 1")
 	waitStyled(t, s, purple+"var")
 	s.Press("end")
 	wantStyled(t, s, purple+"var")

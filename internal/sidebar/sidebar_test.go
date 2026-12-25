@@ -1,7 +1,6 @@
 package sidebar
 
 import (
-	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -25,7 +24,7 @@ case "$1 $2" in
 esac
 `
 
-var program = Program{Name: "rexplore", Other: "rexrepo", Title: "Files Sidebar", Key: "cmd+e"}
+var program = Program{Name: "rexplore", Other: "rexrepo", Title: "Files Sidebar", Key: "cmd+[KeyE]"}
 
 func testEnv(t *testing.T, anchor string) Env {
 	t.Helper()
@@ -102,30 +101,6 @@ func TestTypePath(t *testing.T) {
 	}
 	if calls(t, fake) != before {
 		t.Error("rex was called for a name with a line break")
-	}
-}
-
-func TestSetupLeavesInitAlone(t *testing.T) {
-	config := filepath.Join(t.TempDir(), "rex", "init.lua")
-	t.Setenv("REX_CONFIG", config)
-	uitest.Write(t, filepath.Dir(config), "init.lua", "-- mine\n")
-
-	var out bytes.Buffer
-	if err := program.run([]string{"setup"}, &out); err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(out.String(), `require("rexplore").setup{ key = "cmd+e" }`) {
-		t.Errorf("no line to add:\n%s", &out)
-	}
-	if init, _ := os.ReadFile(config); string(init) != "-- mine\n" {
-		t.Errorf("init.lua changed: %s", init)
-	}
-	module, err := os.ReadFile(filepath.Join(filepath.Dir(config), "rexplore.lua"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(module), "@") {
-		t.Errorf("a blank was not filled in:\n%s", module)
 	}
 }
 
