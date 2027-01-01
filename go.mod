@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	charm.land/bubbletea/v2 v2.4.1
 	github.com/alecthomas/chroma/v2 v2.27.0
-	github.com/charmbracelet/x/ansi v0.12.2
+	github.com/charmbracelet/x/ansi v0.12.3
 	golang.org/x/text v0.45.0
 )
 
